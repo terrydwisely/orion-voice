@@ -1,27 +1,34 @@
 import { useState, useEffect } from 'react';
 import { Minus, Square, X, Copy } from 'lucide-react';
 
-const ipcRenderer = (window as any).require?.('electron')?.ipcRenderer;
+const controls = (window as Window & {
+  windowControls?: {
+    minimize(): void;
+    maximize(): void;
+    close(): void;
+    isMaximized(): Promise<boolean>;
+  };
+}).windowControls;
 
 export default function TitleBar() {
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
     const check = async () => {
-      if (ipcRenderer) {
-        const max = await ipcRenderer.invoke('window-is-maximized');
+      if (controls) {
+        const max = await controls.isMaximized();
         setIsMaximized(max);
       }
     };
     check();
   }, []);
 
-  const minimize = () => ipcRenderer?.send('window-minimize');
+  const minimize = () => controls?.minimize();
   const maximize = () => {
-    ipcRenderer?.send('window-maximize');
+    controls?.maximize();
     setIsMaximized(!isMaximized);
   };
-  const close = () => ipcRenderer?.send('window-close');
+  const close = () => controls?.close();
 
   return (
     <div className="h-10 flex items-center justify-between bg-orion-bg/80 backdrop-blur-md border-b border-orion-border-subtle shrink-0 z-50">

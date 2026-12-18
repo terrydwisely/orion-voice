@@ -20,9 +20,14 @@ function createWindow() {
     frame: false,
     backgroundColor: '#0f0f13', show: false,
     icon: iconPath,
-    webPreferences: { nodeIntegration: true, contextIsolation: false },
+    webPreferences: {
+      nodeIntegration: false, contextIsolation: true, sandbox: true,
+      preload: path.join(__dirname, 'desktop', 'electron', 'preload.js')
+    },
   });
 
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWindow.webContents.on('will-navigate', event => event.preventDefault());
   mainWindow.loadFile(path.join(__dirname, 'desktop', 'dist', 'index.html'));
 
   mainWindow.once('ready-to-show', () => mainWindow.show());

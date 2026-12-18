@@ -13,9 +13,14 @@ function createWindow() {
     width: 1100, height: 720, minWidth: 860, minHeight: 560,
     frame: false, titleBarStyle: 'hidden',
     backgroundColor: '#0f0f13', show: false,
-    webPreferences: { nodeIntegration: true, contextIsolation: false },
+    webPreferences: {
+      nodeIntegration: false, contextIsolation: true, sandbox: true,
+      preload: path.join(__dirname, 'preload.js')
+    },
   });
 
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWindow.webContents.on('will-navigate', event => event.preventDefault());
   mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
